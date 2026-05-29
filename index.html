@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitrah Recap</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0f1e;
+    --surface:  #111827;
+    --surface2: #1a2236;
+    --surface3: #1f2d45;
+    --border:   #1e2d47;
+    --accent:   #2563eb;
+    --accent-l: #3b82f6;
+    --gold:     #f59e0b;
+    --text:     #f0f4ff;
+    --sub:      #94a3b8;
+    --muted:    #4a5568;
+    --red:      #ef4444;
+    --green:    #10b981;
+    --teal:     #06b6d4;
+    --radius:   14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ===== PASSWORD GATE ===== */
+  #gateOverlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: var(--bg);
+    z-index: 9999;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    padding: 24px;
+  }
+  #gateOverlay.active { display: flex; }
+  .gate-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    width: 100%; max-width: 360px;
+    text-align: center;
+  }
+  .gate-logo {
+    font-size: 11px; font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--accent-l); margin-bottom: 6px;
+  }
+  .gate-title {
+    font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 4px;
+  }
+  .gate-title span { color: var(--accent-l); }
+  .gate-sub {
+    font-size: 11px; color: var(--sub); margin-bottom: 24px;
+  }
+  .gate-input-wrap {
+    position: relative; margin-bottom: 12px;
+  }
+  .gate-input {
+    width: 100%;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Poppins', sans-serif;
+    font-size: 15px; font-weight: 600;
+    padding: 13px 44px 13px 16px;
+    border-radius: 12px; outline: none;
+    transition: border-color 0.2s; letter-spacing: 2px;
+  }
+  .gate-input:focus { border-color: var(--accent-l); }
+  .gate-input.error { border-color: var(--red); }
+  .gate-eye {
+    position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+    background: transparent; border: none; color: var(--muted);
+    cursor: pointer; font-size: 16px; padding: 4px;
+  }
+  .gate-btn {
+    width: 100%;
+    background: var(--accent); border: none; color: #fff;
+    font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700;
+    padding: 14px; border-radius: 12px; cursor: pointer;
+    transition: opacity 0.2s; margin-bottom: 10px;
+  }
+  .gate-btn:hover { opacity: 0.85; }
+  .gate-err {
+    font-size: 11px; color: var(--red); font-weight: 600;
+    min-height: 16px; margin-top: 6px;
+  }
+
+  /* ===== MAIN APP ===== */
+  #appWrap {
+    display: none;
+    padding: 20px 16px 48px;
+    min-height: 100vh;
+  }
+  #appWrap.active { display: block; }
+
+  /* HEADER */
+  .header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--accent-l); margin-bottom: 3px; }
+  .title { font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .title span { color: var(--accent-l); }
+  .subtitle { font-size: 11px; color: var(--sub); margin-top: 4px; font-weight: 400; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 6px; }
+  .manage-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--sub);
+    font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 600;
+    padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .manage-btn:hover { border-color: var(--accent-l); color: var(--accent-l); }
+  .sync-btn {
+    background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--green);
+    font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 600;
+    padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .sync-btn:hover { background: rgba(16,185,129,0.18); }
+  .sync-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* PERIOD */
+  .period-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 18px;
+  }
+  .period-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--sub); margin-bottom: 10px; }
+  .period-selects { display: flex; gap: 8px; align-items: center; }
+  .period-selects select {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600;
+    padding: 9px 28px 9px 12px; border-radius: 10px; cursor: pointer; outline: none; flex: 1;
+    transition: border-color 0.2s; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  .period-selects select:focus { border-color: var(--accent-l); }
+  #selTahun { max-width: 106px; }
+  .period-badge {
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 8px 13px; border-radius: 10px; white-space: nowrap;
+  }
+  .all-note { font-size: 10px; color: var(--gold); margin-top: 9px; font-weight: 500; display: none; }
+  .all-note.on { display: block; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #1d3a8a 0%, #1e40af 45%, #2563eb 100%);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 22px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,0.05);
+  }
+  .hero::after {
+    content:''; position:absolute; bottom:-50px; left:10px;
+    width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,0.04);
+  }
+  .hero .hl { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color:rgba(255,255,255,0.55); margin-bottom:3px; }
+  .hero .hv { font-size: 30px; font-weight: 800; color:#fff; letter-spacing:-0.5px; line-height:1.1; }
+  .hero .hs { font-size: 11px; color:rgba(255,255,255,0.5); margin-top:3px; }
+  .hero-row {
+    display: flex; gap: 8px; margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .hero-stat { flex:1; }
+  .hero-stat .sl { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color:rgba(255,255,255,0.45); margin-bottom:2px; }
+  .hero-stat .sv { font-size: 15px; font-weight: 700; color:#fff; }
+  .hero-stat.g .sv { color: #6ee7b7; }
+  .hero-stat.r .sv { color: #fca5a5; }
+
+  /* SECTION HEADER */
+  .sec-hdr { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .sec-hdr .dot { width:7px; height:7px; border-radius:50%; background:var(--accent-l); flex-shrink:0; }
+  .sec-hdr h2 { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--sub); }
+
+  /* CLIENT CARDS */
+  .client-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .cc {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px; display:flex; flex-direction:column; gap:6px;
+    transition: border-color 0.2s; min-width:0;
+  }
+  .cc:hover { border-color: var(--accent); }
+  .cc-top { display:flex; align-items:flex-start; justify-content:space-between; gap:4px; }
+  .cc-name { font-size:12px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:90px; }
+  .cc-fee  { background:var(--surface3); color:var(--sub); font-size:8px; font-weight:600; padding:2px 5px; border-radius:5px; white-space:nowrap; flex-shrink:0; }
+  .cc-div  { border:none; border-top:1px solid var(--border); }
+  .cc-row  { display:flex; justify-content:space-between; align-items:center; }
+  .cc-lbl  { font-size:8px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; color:var(--muted); }
+  .cc-val  { font-size:11px; font-weight:700; }
+  .cc-val.teal { color: var(--teal); }
+  .cc-val.dim  { color: var(--sub); }
+  .cc-bayar {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 8px; display:flex; align-items:center; gap:4px;
+    transition: border-color 0.2s; cursor:pointer;
+  }
+  .cc-bayar:focus-within { border-color: var(--gold); }
+  .cc-blbl { font-size:8px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; color:var(--gold); white-space:nowrap; }
+  .cc-binp {
+    background:transparent; border:none; color:var(--gold);
+    font-family:'Poppins',sans-serif; font-size:11px; font-weight:700;
+    text-align:right; flex:1; min-width:0; outline:none; cursor:pointer;
+  }
+  .cc-binp::placeholder { color:rgba(245,158,11,0.2); }
+  .cc-binp:disabled { opacity:0.4; cursor:not-allowed; }
+  .cc-sisa {
+    padding: 4px 6px; border-radius:6px; font-size:9px; font-weight:700; text-align:center;
+  }
+  .cc-sisa.lunas { background:rgba(16,185,129,0.12); color:var(--green); }
+  .cc-sisa.belum { background:rgba(239,68,68,0.1); color:var(--red); }
+  .cc-sisa.empty { background:var(--surface2); color:var(--muted); }
+
+  /* SUMMARY TOTAL ROW */
+  .sum-total {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 26px; flex-wrap: wrap; gap: 8px;
+  }
+  .st { display:flex; flex-direction:column; gap:2px; }
+  .st-l { font-size:9px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+  .st-v { font-size:14px; font-weight:700; }
+  .st-v.w { color:var(--text); }
+  .st-v.gold { color:var(--gold); }
+  .st-v.red  { color:var(--red); }
+  .st-v.green{ color:var(--green); }
+
+  /* DAILY */
+  .daily-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:20px; }
+  .daily-hdr { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface2); }
+  .daily-hdr span { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--sub); }
+  .daily-hdr small { font-size:10px; color:var(--muted); }
+  .table-wrap { overflow-x:auto; overflow-y:auto; max-height:420px; -webkit-overflow-scrolling:touch; }
+  .dt { width:100%; border-collapse:collapse; min-width:480px; }
+  .dt thead tr { background:#131e33; }
+  .dt th {
+    padding:9px 8px; font-size:9px; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--sub); text-align:center;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+    position: sticky; top: 0; z-index: 2; background:#131e33;
+  }
+  .dt th:first-child { text-align:left; padding-left:14px; width:50px; }
+  .dt th:last-child { color:var(--accent-l); }
+  .dt th.ca, .dt td.ca { border-left:2px solid rgba(59,130,246,0.35); background-color:rgba(59,130,246,0.04); }
+  .dt th.cb, .dt td.cb { border-left:2px solid rgba(6,182,212,0.3); background-color:rgba(6,182,212,0.03); }
+  .dt th.ca { color:#60a5fa; border-left-color:rgba(59,130,246,0.6); }
+  .dt th.cb { color:#22d3ee; border-left-color:rgba(6,182,212,0.55); }
+  .dt tr:nth-child(even) td.ca { background-color:rgba(59,130,246,0.07); }
+  .dt tr:nth-child(even) td.cb { background-color:rgba(6,182,212,0.06); }
+  .dt tr:hover td.ca { background-color:rgba(59,130,246,0.1) !important; }
+  .dt tr:hover td.cb { background-color:rgba(6,182,212,0.09) !important; }
+  .dt td {
+    padding:5px 6px; text-align:center; font-size:12px; font-weight:500;
+    border-bottom:1px solid #0f1929;
+  }
+  .dt td:first-child { text-align:left; padding-left:14px; font-size:14px; font-weight:800; color:#94a3b8; width:50px; background:#0d1625 !important; border-right: 1px solid var(--border); }
+  .dt tr.today td:first-child { color:var(--accent-l); background:#0d1a2e !important; }
+  .dt tr.today { background:rgba(37,99,235,0.06) !important; }
+  .dt tr:nth-child(even) { background:rgba(255,255,255,0.012); }
+  .dt tr:hover { background:rgba(255,255,255,0.025) !important; }
+  .dt tfoot tr { background:#131e33; border-top:2px solid var(--border); }
+  .dt tfoot td { padding:9px 6px; font-size:11px; font-weight:700; color:var(--accent-l); border-bottom:none; }
+  .dt tfoot td:first-child { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); padding-left:14px; }
+  .dt tfoot td:last-child { font-size:13px; }
+  .ci {
+    background:transparent; border:none; color:var(--teal);
+    font-family:'Poppins',sans-serif; font-size:16px; font-weight:700;
+    text-align:center; width:100%; outline:none; padding:3px 2px; border-radius:5px;
+    transition:background 0.15s; transform:scale(0.75); transform-origin:center;
+  }
+  .ci:focus { background:rgba(6,182,212,0.1); }
+  .ci::placeholder { color:#1e2d47; }
+  .ci::-webkit-outer-spin-button,.ci::-webkit-inner-spin-button { -webkit-appearance:none; }
+  .ci[type=number] { -moz-appearance:textfield; }
+  .rt { font-weight:800; font-size:12px; color:var(--accent-l); }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:100; align-items:center; justify-content:center; padding:16px; }
+  .modal-overlay.active { display:flex; }
+  .modal { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; width:100%; max-width:460px; max-height:88vh; overflow-y:auto; }
+  .modal-title { font-size:17px; font-weight:800; color:var(--text); margin-bottom:16px; }
+  .modal-title span { color:var(--accent-l); }
+  .clist { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .crow { display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+  .crow input[type=text] { background:transparent; border:none; color:var(--text); font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; outline:none; flex:1; }
+  .crow .sp { width:1px; height:20px; background:var(--border); }
+  .crow .flbl { font-size:10px; color:var(--muted); font-weight:600; }
+  .crow .fi { background:transparent; border:none; color:var(--gold); font-family:'Poppins',sans-serif; font-size:13px; font-weight:700; width:85px; text-align:right; outline:none; }
+  .crow .db { background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:14px; padding:2px 5px; border-radius:5px; transition:all 0.15s; }
+  .crow .db:hover { background:rgba(239,68,68,0.15); color:var(--red); }
+  .add-btn { width:100%; background:transparent; border:1px dashed var(--border); color:var(--muted); font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; padding:10px; border-radius:10px; cursor:pointer; transition:all 0.2s; }
+  .add-btn:hover { border-color:var(--accent-l); color:var(--accent-l); }
+  .mact { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  .bcnl { background:transparent; border:1px solid var(--border); color:var(--sub); font-family:'Poppins',sans-serif; font-weight:600; font-size:13px; padding:9px 18px; border-radius:10px; cursor:pointer; transition:all 0.2s; }
+  .bcnl:hover { border-color:var(--sub); color:var(--text); }
+  .bsav { background:var(--accent); color:#fff; border:none; font-family:'Poppins',sans-serif; font-weight:700; font-size:13px; padding:9px 22px; border-radius:10px; cursor:pointer; transition:opacity 0.2s; }
+  .bsav:hover { opacity:0.85; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:24px; right:16px; background:var(--accent); color:#fff; font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; padding:10px 18px; border-radius:10px; opacity:0; transform:translateY(8px); transition:all 0.3s; pointer-events:none; z-index:999; }
+  .toast.show { opacity:1; transform:translateY(0); }
+
+  #selTahun::-webkit-outer-spin-button,
+  #selTahun::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  /* SYNC LOADING BAR */
+  #syncBar {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    z-index: 9998; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  #syncBar.show { opacity: 1; }
+  #syncBarFill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent-l), var(--teal));
+    border-radius: 0 2px 2px 0;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px rgba(59,130,246,0.6);
+  }
+
+  /* KALKULATOR BAYAR */
+  .calc-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200; align-items:flex-end; justify-content:center; }
+  .calc-overlay.active { display:flex; }
+  .calc-sheet {
+    background:var(--surface); border:1px solid var(--border); border-radius:20px 20px 0 0;
+    width:100%; max-width:420px; padding:20px 16px 36px; animation:slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .calc-title { font-size:14px; font-weight:800; color:var(--text); margin-bottom:3px; }
+  .calc-title span { color:var(--gold); }
+  .calc-sub { font-size:10px; color:var(--sub); margin-bottom:12px; }
+  .calc-display {
+    background:var(--surface2); border:1px solid var(--border); border-radius:12px;
+    padding:12px 14px; margin-bottom:10px; text-align:right;
+  }
+  .calc-expr { font-size:11px; color:var(--sub); min-height:16px; font-weight:500; }
+  .calc-val { font-size:24px; font-weight:800; color:var(--gold); min-height:32px; }
+  .calc-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:10px; }
+  .cb {
+    background:var(--surface2); border:1px solid var(--border); color:var(--text);
+    font-family:'Poppins',sans-serif; font-size:16px; font-weight:700;
+    padding:15px 0; border-radius:10px; cursor:pointer; text-align:center;
+    transition:all 0.1s; -webkit-tap-highlight-color:transparent; user-select:none;
+  }
+  .cb:active { transform:scale(0.91); background:var(--surface3); }
+  .cb.op  { color:var(--accent-l); background:rgba(59,130,246,0.1); border-color:rgba(59,130,246,0.25); }
+  .cb.del { color:var(--red); background:rgba(239,68,68,0.08); border-color:rgba(239,68,68,0.2); }
+  .cb.clr { color:var(--gold); background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.2); }
+  .cb.eq  { background:var(--accent); color:#fff; border-color:var(--accent); grid-column:span 2; }
+  .cb.eq:active { opacity:0.85; }
+  .calc-actions { display:flex; gap:8px; }
+  .calc-cancel { flex:1; background:transparent; border:1px solid var(--border); color:var(--sub); font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; padding:13px; border-radius:10px; cursor:pointer; }
+  .calc-confirm { flex:2; background:var(--green); border:none; color:#fff; font-family:'Poppins',sans-serif; font-size:13px; font-weight:700; padding:13px; border-radius:10px; cursor:pointer; }
+  .calc-confirm:active { opacity:0.85; }
+  .cc-bayar { cursor:pointer; user-select:none; }
+  .cc-bayar:active { opacity:0.8; }
+
+  /* PAID RANGE HIGHLIGHT */
+  .dt td.paid-col { background-color:rgba(239,68,68,0.13) !important; border-left-color:rgba(239,68,68,0.5) !important; }
+  .dt td.paid-col .ci { color:#fca5a5 !important; }
+  .dt tr:hover td.paid-col { background-color:rgba(239,68,68,0.2) !important; }
+  .dt tr:nth-child(even) td.paid-col { background-color:rgba(239,68,68,0.17) !important; }
+  .paid-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--red); margin-left:4px; vertical-align:middle; }
+
+  /* CALC TABS */
+  .calc-tabs { display:flex; gap:6px; margin-bottom:14px; }
+  .ctab {
+    flex:1; padding:8px 0; border-radius:9px; font-family:'Poppins',sans-serif;
+    font-size:11px; font-weight:700; cursor:pointer; text-align:center;
+    background:var(--surface2); border:1px solid var(--border); color:var(--sub);
+    transition:all 0.15s; -webkit-tap-highlight-color:transparent;
+  }
+  .ctab.active { background:rgba(37,99,235,0.18); border-color:var(--accent-l); color:var(--accent-l); }
+  .calc-panel { display:none; }
+  .calc-panel.active { display:block; }
+
+  /* RANGE PANEL */
+  .range-panel { display:flex; flex-direction:column; gap:10px; }
+  .rp-row { display:flex; align-items:center; gap:8px; }
+  .rp-lbl { font-size:10px; font-weight:700; color:var(--sub); width:52px; flex-shrink:0; letter-spacing:.5px; text-transform:uppercase; }
+  .rp-input {
+    flex:1; background:var(--surface2); border:1px solid var(--border); color:var(--text);
+    font-family:'Poppins',sans-serif; font-size:16px; font-weight:700;
+    padding:10px 12px; border-radius:9px; outline:none; text-align:center;
+  }
+  .rp-input:focus { border-color:var(--accent-l); }
+  .rp-dash { font-size:18px; font-weight:700; color:var(--muted); }
+  .rp-preview {
+    background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+    padding:11px 13px; text-align:center;
+  }
+  .rp-preview .rp-fee { font-size:20px; font-weight:800; color:var(--gold); }
+  .rp-preview .rp-days { font-size:10px; color:var(--sub); margin-top:2px; }
+  .rp-preview .rp-err { font-size:11px; color:var(--red); font-weight:600; }
+  .rp-existing {
+    background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25);
+    border-radius:8px; padding:8px 10px; font-size:10px; color:#fca5a5; font-weight:600;
+    display:none;
+  }
+  .rp-existing.on { display:block; }
+  .rp-range-item {
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2);
+    border-radius:8px; padding:8px 10px; margin-bottom:6px;
+  }
+  .rp-range-item .ri-label { font-size:12px; font-weight:700; color:#fca5a5; }
+  .rp-range-item .ri-fee { font-size:10px; color:var(--sub); margin-top:1px; }
+  .rp-range-item .ri-del {
+    background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3);
+    color:var(--red); font-family:'Poppins',sans-serif; font-size:11px; font-weight:700;
+    padding:5px 10px; border-radius:7px; cursor:pointer; white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rp-range-item .ri-del:active { background:rgba(239,68,68,0.3); }
+
+  /* SPREADSHEET CONFIG MODAL */
+  .config-modal { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; width:100%; max-width:460px; max-height:88vh; overflow-y:auto; }
+  .config-input {
+    width:100%; background:var(--surface2); border:1px solid var(--border);
+    color:var(--text); font-family:'Poppins',sans-serif; font-size:13px; font-weight:500;
+    padding:11px 14px; border-radius:10px; outline:none; margin-bottom:8px;
+    transition:border-color 0.2s;
+  }
+  .config-input:focus { border-color:var(--accent-l); }
+  .config-lbl { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--sub); margin-bottom:5px; display:block; }
+  .config-section { margin-bottom:16px; }
+  .config-note { font-size:10px; color:var(--muted); line-height:1.5; margin-top:4px; }
+  .sync-indicator {
+    font-size: 10px; font-weight: 600; color: var(--green);
+    padding: 6px 10px; border-radius: 8px;
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2);
+    cursor: pointer; transition: all 0.3s; white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .sync-indicator.syncing { color: var(--accent-l); background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); }
+  .sync-indicator.error { color: var(--red); background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.2); }
+  .sync-indicator.loading { color: var(--teal); background: rgba(6,182,212,0.08); border-color: rgba(6,182,212,0.2); }
+  .sync-status { font-size:10px; padding:6px 10px; border-radius:7px; font-weight:600; }
+  .sync-status.ok { background:rgba(16,185,129,0.1); color:var(--green); }
+  .sync-status.err { background:rgba(239,68,68,0.1); color:var(--red); }
+  .sync-status.loading { background:rgba(37,99,235,0.1); color:var(--accent-l); }
+</style>
+</head>
+<body>
+
+<!-- SYNC LOADING BAR -->
+<div id="syncBar"><div id="syncBarFill"></div></div>
+
+<!-- ===== PASSWORD GATE ===== -->
+<div id="gateOverlay">
+  <div class="gate-card">
+    <div class="gate-logo">Fitrah Recap</div>
+    <div class="gate-title">Rekap <span>Projek</span></div>
+    <div class="gate-sub">Masukkan password untuk melanjutkan</div>
+    <div class="gate-input-wrap">
+      <input class="gate-input" type="password" id="gateInput" placeholder="Password" onkeydown="if(event.key==='Enter') gateCheck()">
+      <button class="gate-eye" onclick="toggleGateEye()" id="gateEye">👁</button>
+    </div>
+    <div class="gate-err" id="gateErr"></div>
+    <button class="gate-btn" onclick="gateCheck()" style="margin-top:12px">Masuk →</button>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="appWrap">
+  <div class="header">
+    <div>
+      <div class="eyebrow">Fitrah Recap</div>
+      <div class="title">Rekap <span>Projek</span></div>
+      <div class="subtitle">Manajemen Klien &amp; Keuangan</div>
+    </div>
+    <div class="header-right">
+      <button class="manage-btn" onclick="openModal()">⚙ Kelola Klien</button>
+      <div class="sync-indicator" id="syncIndicator" title="Status sinkronisasi otomatis">☁ Synced</div>
+    </div>
+  </div>
+
+  <div class="period-card">
+    <div class="period-label">📅 Ganti Periode</div>
+    <div class="period-selects">
+      <select id="selBulan" onchange="render()">
+        <option value="ALL">Semua Bulan</option>
+        <option value="1">Januari</option>
+        <option value="2">Februari</option>
+        <option value="3">Maret</option>
+        <option value="4">April</option>
+        <option value="5">Mei</option>
+        <option value="6">Juni</option>
+        <option value="7">Juli</option>
+        <option value="8">Agustus</option>
+        <option value="9">September</option>
+        <option value="10">Oktober</option>
+        <option value="11">November</option>
+        <option value="12">Desember</option>
+      </select>
+      <input type="number" id="selTahun" onchange="render()" oninput="render()" min="2000" max="2099" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;padding:9px 12px;border-radius:10px;outline:none;max-width:106px;-moz-appearance:textfield;" placeholder="Tahun">
+      <div class="period-badge" id="periodBadge">MEI 2026</div>
+    </div>
+    <div class="all-note" id="allNote">⚡ Tampilan total tahunan · Input harian hanya tersedia saat pilih bulan tertentu</div>
+  </div>
+
+  <div id="hero"></div>
+
+  <div class="sec-hdr"><div class="dot"></div><h2>Rekap per Klien</h2></div>
+  <div class="client-grid" id="cgrid"></div>
+  <div class="sum-total" id="sumtotal"></div>
+
+  <div id="dailyWrap"></div>
+
+  <!-- KELOLA KLIEN MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-title">⚙ Kelola <span>Klien &amp; Fee</span></div>
+      <div class="clist" id="clist"></div>
+      <button class="add-btn" onclick="addRow()">＋ Tambah Klien</button>
+      <div class="mact">
+        <button class="bcnl" onclick="closeModal()">Batal</button>
+        <button class="bsav" onclick="saveClients()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPREADSHEET CONFIG MODAL (auto-sync info only) -->
+  <div class="modal-overlay" id="configOverlay">
+    <div class="config-modal">
+      <div class="modal-title">☁ Sinkronisasi <span>Otomatis</span></div>
+      <div class="config-section">
+        <label class="config-lbl">Status</label>
+        <div class="sync-status ok" id="syncStatusBadge">✓ Terhubung ke Spreadsheet</div>
+        <div class="config-note" style="margin-top:6px">Spreadsheet: <span style="color:var(--teal)">Fitrah Recap Db</span></div>
+      </div>
+      <div style="padding:14px; background:var(--surface2); border-radius:10px; border:1px solid var(--border); margin-bottom:16px;">
+        <div style="font-size:10px; color:var(--sub); line-height:2;">
+          <b style="color:var(--green)">✓ Upload otomatis</b> — setiap perubahan langsung tersimpan ke Sheets<br>
+          <b style="color:var(--teal)">✓ Load otomatis</b> — data terbaru diambil saat buka app atau ganti bulan<br>
+          <b style="color:var(--accent-l)">✓ Multi-device</b> — semua device selalu sinkron tanpa tombol manual
+        </div>
+      </div>
+      <div class="mact" style="margin-top:4px">
+        <button class="bsav" onclick="closeConfigModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- KALKULATOR BAYAR -->
+  <div class="calc-overlay" id="calcOverlay">
+    <div class="calc-sheet">
+      <div class="calc-title">💰 <span id="calcTitle"></span></div>
+      <div class="calc-sub" id="calcFeeInfo"></div>
+      <div class="calc-tabs">
+        <button class="ctab active" id="tabCalc" onclick="switchTab('calc')">🧮 Kalkulator</button>
+        <button class="ctab" id="tabRange" onclick="switchTab('range')">📅 Range Bayar</button>
+      </div>
+
+      <div class="calc-panel active" id="panelCalc">
+        <div class="calc-display">
+          <div class="calc-expr" id="calcExpr"></div>
+          <div class="calc-val" id="calcVal">0</div>
+        </div>
+        <div class="calc-btns">
+          <button class="cb clr" onclick="calcBtn('C')">C</button>
+          <button class="cb" onclick="calcBtn('sisa')" style="font-size:10px;color:var(--teal)">SISA</button>
+          <button class="cb del" onclick="calcBtn('⌫')">⌫</button>
+          <button class="cb op" onclick="calcBtn('/')">÷</button>
+          <button class="cb" onclick="calcBtn('7')">7</button>
+          <button class="cb" onclick="calcBtn('8')">8</button>
+          <button class="cb" onclick="calcBtn('9')">9</button>
+          <button class="cb op" onclick="calcBtn('*')">×</button>
+          <button class="cb" onclick="calcBtn('4')">4</button>
+          <button class="cb" onclick="calcBtn('5')">5</button>
+          <button class="cb" onclick="calcBtn('6')">6</button>
+          <button class="cb op" onclick="calcBtn('-')">−</button>
+          <button class="cb" onclick="calcBtn('1')">1</button>
+          <button class="cb" onclick="calcBtn('2')">2</button>
+          <button class="cb" onclick="calcBtn('3')">3</button>
+          <button class="cb op" onclick="calcBtn('+')">+</button>
+          <button class="cb" onclick="calcBtn('0')" style="grid-column:span 2">0</button>
+          <button class="cb eq" onclick="calcBtn('=')">=</button>
+        </div>
+        <div class="calc-actions">
+          <button class="calc-cancel" onclick="closeCalc()">Batal</button>
+          <button class="calc-confirm" onclick="confirmCalc()">✓ Simpan Pembayaran</button>
+        </div>
+      </div>
+
+      <div class="calc-panel" id="panelRange">
+        <div class="range-panel">
+          <div class="rp-row">
+            <span class="rp-lbl">Tanggal</span>
+            <input class="rp-input" type="number" id="rpFrom" min="1" max="31" placeholder="1" oninput="updRange()">
+            <span class="rp-dash">–</span>
+            <input class="rp-input" type="number" id="rpTo" min="1" max="31" placeholder="17" oninput="updRange()">
+          </div>
+          <div class="rp-preview" id="rpPreview">
+            <div class="rp-fee" id="rpFee">—</div>
+            <div class="rp-days" id="rpDays">Isi rentang tanggal di atas</div>
+          </div>
+          <div class="rp-existing" id="rpExisting"></div>
+          <div class="calc-actions" style="margin-top:2px">
+            <button class="calc-cancel" onclick="closeCalc()">Batal</button>
+            <button class="calc-confirm" id="rpConfirmBtn" onclick="confirmRange()">✓ Tandai &amp; Simpan</button>
+          </div>
+          <div id="rpRangeList" style="display:none;margin-top:2px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Range yang sudah ditandai</div>
+            <div id="rpRangeItems"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- end #appWrap -->
+
+<script>
+// ===== GATE (PASSWORD) =====
+const GATE_KEY = 'fitrah_auth_v1';
+const CORRECT_PW = 'Fitrah123';
+
+function gateCheck() {
+  const val = document.getElementById('gateInput').value;
+  if (val === CORRECT_PW) {
+    localStorage.setItem(GATE_KEY, '1');
+    document.getElementById('gateOverlay').classList.remove('active');
+    document.getElementById('appWrap').classList.add('active');
+    document.getElementById('gateErr').textContent = '';
+    render();
+  } else {
+    const inp = document.getElementById('gateInput');
+    inp.classList.add('error');
+    document.getElementById('gateErr').textContent = 'Password salah. Coba lagi.';
+    setTimeout(() => inp.classList.remove('error'), 1000);
+  }
+}
+
+function toggleGateEye() {
+  const inp = document.getElementById('gateInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// Cek cache login
+(function initGate() {
+  if (localStorage.getItem(GATE_KEY) === '1') {
+    document.getElementById('appWrap').classList.add('active');
+  } else {
+    document.getElementById('gateOverlay').classList.add('active');
+  }
+})();
+
+// ===== MAIN APP =====
+const SK = 'rekap_v5';
+const MNAMES = ['','JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyHGJhp7Lsi3gy-L8QrPcVFwEDLgtbPKckeSTk5ukl4KaldEz-HQpW2Xy1IfUTA_hRoOQ/exec';
+const CFG_KEY = 'fitrah_cfg_v1';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(SK)) || def(); } catch { return def(); }
+}
+function def() {
+  return {
+    clients:[
+      {id:'ILHAN',name:'ILHAN',fee:35000},
+      {id:'EMER',name:'EMER',fee:70000},
+      {id:'RIAN',name:'RIAN',fee:40000},
+      {id:'ALVIN',name:'ALVIN',fee:35000},
+      {id:'ROZIQIN',name:'ROZIQIN',fee:70000},
+      {id:'LEMPARAN',name:'LEMPARAN',fee:35000},
+    ],
+    data:{}
+  };
+}
+function save() {
+  localStorage.setItem(SK, JSON.stringify(S));
+  scheduleSync();
+}
+
+// ===== AUTO SYNC =====
+let syncTimer = null;
+let isSyncing = false;
+
+function setIndicator(state, msg) {
+  const el = document.getElementById('syncIndicator');
+  const badge = document.getElementById('syncStatusBadge');
+  if (!el) return;
+  el.className = 'sync-indicator ' + (state === 'ok' ? '' : state);
+  if (state === 'ok')      { el.textContent = '☁ Synced';    if(badge){badge.className='sync-status ok';badge.textContent='✓ Terhubung ke Spreadsheet';} }
+  else if (state === 'syncing') { el.textContent = '↑ Saving…';  if(badge){badge.className='sync-status loading';badge.textContent='⏳ Menyimpan...';} }
+  else if (state === 'loading') { el.textContent = '↓ Loading…'; if(badge){badge.className='sync-status loading';badge.textContent='⏳ Mengambil data...';} }
+  else if (state === 'error')   { el.textContent = '⚠ Offline';  if(badge){badge.className='sync-status err';badge.textContent='✗ Tidak terhubung';} }
+}
+
+function scheduleSync() {
+  if (isAll()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { autoSync(); }, 1500);
+}
+
+function showSyncBar(pct) {
+  const bar = document.getElementById('syncBar');
+  const fill = document.getElementById('syncBarFill');
+  bar.classList.add('show');
+  fill.style.width = pct + '%';
+}
+
+function hideSyncBar() {
+  const fill = document.getElementById('syncBarFill');
+  fill.style.width = '100%';
+  setTimeout(() => {
+    document.getElementById('syncBar').classList.remove('show');
+    setTimeout(() => { fill.style.width = '0%'; }, 300);
+  }, 400);
+}
+
+async function autoSync() {
+  if (isSyncing || isAll()) return;
+  isSyncing = true;
+  setIndicator('syncing');
+  const b = parseInt(gB()), t = gT();
+  const key = gk(t, b);
+  const pd = gpd(t, b);
+  const payload = { action: 'write', sheetName: key, clients: S.clients, data: pd };
+  showSyncBar(30);
+  try {
+    showSyncBar(60);
+    const res = await fetch(SHEET_URL, { method: 'POST', body: JSON.stringify(payload) });
+    showSyncBar(90);
+    await res.text();
+    hideSyncBar();
+    setIndicator('ok');
+  } catch(e) {
+    hideSyncBar();
+    setIndicator('error');
+  }
+  isSyncing = false;
+}
+
+// Auto-load dari Sheets saat buka periode
+async function autoLoad() {
+  if (isAll()) return;
+  const b = parseInt(gB()), t = gT();
+  const key = gk(t, b);
+  setIndicator('loading');
+  showSyncBar(20);
+  try {
+    showSyncBar(50);
+    const res = await fetch(`${SHEET_URL}?action=read&sheetName=${key}`);
+    showSyncBar(80);
+    const json = await res.json();
+    if (json.data) { S.data[key] = json.data; }
+    if (json.clients && json.clients.length > 0) { S.clients = json.clients; }
+    localStorage.setItem(SK, JSON.stringify(S));
+    hideSyncBar();
+    setIndicator('ok');
+    render(true);
+  } catch(e) {
+    hideSyncBar();
+    setIndicator('error');
+    render(true); // tetap render dari localStorage
+  }
+}
+let S = load();
+
+// ===== SPREADSHEET CONFIG =====
+function openConfigModal() {
+  document.getElementById('configOverlay').classList.add('active');
+}
+function closeConfigModal() { document.getElementById('configOverlay').classList.remove('active'); }
+
+function updSyncStatus(state, msg) {
+  const el = document.getElementById('syncStatusBadge');
+  if (!el) return;
+  if (state === 'ok') { el.className = 'sync-status ok'; el.textContent = '✓ ' + (msg || 'Terhubung'); }
+  else if (state === 'err') { el.className = 'sync-status err'; el.textContent = '✗ ' + (msg || 'Gagal'); }
+  else { el.className = 'sync-status loading'; el.textContent = '⏳ ' + (msg || 'Memproses...'); }
+}
+
+// ===== ORIGINAL APP LOGIC =====
+function fmt(n) { return n ? 'Rp'+Number(n).toLocaleString('id-ID') : 'Rp0'; }
+function dim(y,m) { return new Date(y,m,0).getDate(); }
+function gk(y,m) { return `${y}-${String(m).padStart(2,'0')}`; }
+function gpd(y,m) { const k=gk(y,m); if(!S.data[k]) S.data[k]={daily:{},terbayar:{},paidRanges:{}}; if(!S.data[k].paidRanges) S.data[k].paidRanges={}; return S.data[k]; }
+function isAll() { return document.getElementById('selBulan').value==='ALL'; }
+function gB() { return document.getElementById('selBulan').value; }
+function gT() { return parseInt(document.getElementById('selTahun').value); }
+
+(function(){
+  const now = new Date();
+  document.getElementById('selTahun').value = now.getFullYear();
+  document.getElementById('selBulan').value = now.getMonth() + 1;
+})();
+
+function agg() {
+  const t=gT(), months=isAll()?[1,2,3,4,5,6,7,8,9,10,11,12]:[parseInt(gB())];
+  const r={};
+  S.clients.forEach(c=>{ r[c.id]={gmb:0,fee:0,bayar:0}; });
+  months.forEach(m=>{
+    const pd=gpd(t,m);
+    S.clients.forEach(c=>{
+      const g=Object.values(pd.daily[c.id]||{}).reduce((s,v)=>s+(v||0),0);
+      r[c.id].gmb+=g; r[c.id].fee+=g*c.fee;
+      r[c.id].bayar+=(pd.terbayar[c.id]||0);
+    });
+  });
+  S.clients.forEach(c=>{ r[c.id].sisa=r[c.id].fee-r[c.id].bayar; });
+  return r;
+}
+
+function render(skipLoad) {
+  const b=gB(), t=gT();
+  document.getElementById('periodBadge').textContent=isAll()?`SEMUA ${t}`:MNAMES[parseInt(b)]+' '+t;
+  document.getElementById('allNote').classList.toggle('on', isAll());
+  renderHero(); renderClients(); renderDaily();
+  if (!skipLoad && !isAll()) autoLoad();
+}
+
+function renderHero() {
+  const a=agg(); let tf=0,tb=0,tg=0;
+  S.clients.forEach(c=>{tf+=a[c.id].fee;tb+=a[c.id].bayar;tg+=a[c.id].gmb;});
+  const sisa=tf-tb;
+  document.getElementById('hero').innerHTML=`
+  <div class="hero" style="margin-bottom:22px">
+    <div class="hl">Total Pendapatan ${isAll()?'Tahun '+gT():'Bulan Ini'}</div>
+    <div class="hv">${fmt(tf)}</div>
+    <div class="hs">${tg} gambar · ${S.clients.length} klien aktif</div>
+    <div class="hero-row">
+      <div class="hero-stat"><div class="sl">Total Fee</div><div class="sv">${fmt(tf)}</div></div>
+      <div class="hero-stat g"><div class="sl">Terbayar</div><div class="sv">${fmt(tb)}</div></div>
+      <div class="hero-stat ${sisa>0?'r':'g'}"><div class="sl">Sisa</div><div class="sv">${fmt(sisa)}</div></div>
+    </div>
+  </div>`;
+}
+
+function renderClients() {
+  const a=agg(); let tf=0,tb=0,ts=0;
+  const html=S.clients.map(c=>{
+    const d=a[c.id]; tf+=d.fee; tb+=d.bayar; ts+=d.sisa;
+    const bv=isAll()?d.bayar:(gpd(gT(),parseInt(gB())).terbayar[c.id]||0);
+    const sisaCls = d.fee===0?'empty':d.sisa<=0?'lunas':'belum';
+    const sisaTxt = d.fee===0?'— Belum ada data':d.sisa<=0?'✓ LUNAS':'Sisa '+fmt(d.sisa);
+    return `<div class="cc">
+      <div class="cc-top">
+        <div class="cc-name">${c.name}</div>
+        <div class="cc-fee">${fmt(c.fee)}/gmb</div>
+      </div>
+      <hr class="cc-div">
+      <div class="cc-row"><span class="cc-lbl">Gambar</span><span class="cc-val dim">${d.gmb}</span></div>
+      <div class="cc-row"><span class="cc-lbl">Total Fee</span><span class="cc-val teal">${fmt(d.fee)}</span></div>
+      <div class="cc-bayar" onclick="!isAll()&&openCalc('${c.id}',${bv},${d.fee},${d.sisa})">
+        <span class="cc-blbl">💰</span>
+        <span class="cc-binp" id="tb_${c.id}">${bv>0?fmt(bv):'<span style="opacity:0.3">Ketuk</span>'}</span>
+        ${isAll()?'':`<span style="font-size:11px;color:rgba(245,158,11,0.5)">✏️</span>`}
+      </div>
+      <div class="cc-sisa ${sisaCls}">${sisaTxt}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('cgrid').innerHTML=html;
+  document.getElementById('sumtotal').innerHTML=`
+    <div class="st"><div class="st-l">Total Fee</div><div class="st-v w">${fmt(tf)}</div></div>
+    <div class="st"><div class="st-l">Terbayar</div><div class="st-v gold">${fmt(tb)}</div></div>
+    <div class="st"><div class="st-l">Sisa</div><div class="st-v ${ts<=0?'green':'red'}">${fmt(ts)}</div></div>`;
+}
+
+// ===== KALKULATOR BAYAR =====
+let calcCid=null, calcFee=0, calcSisa=0, calcExpr='', calcResult=0;
+let calcActiveTab='calc';
+
+function switchTab(tab){
+  calcActiveTab=tab;
+  document.getElementById('tabCalc').classList.toggle('active', tab==='calc');
+  document.getElementById('tabRange').classList.toggle('active', tab==='range');
+  document.getElementById('panelCalc').classList.toggle('active', tab==='calc');
+  document.getElementById('panelRange').classList.toggle('active', tab==='range');
+  if(tab==='range'){ updRange(); renderRangeList(); }
+}
+
+function updRange(){
+  const from=parseInt(document.getElementById('rpFrom').value)||0;
+  const to=parseInt(document.getElementById('rpTo').value)||0;
+  const pd=gpd(gT(),parseInt(gB()));
+  const cl=S.clients.find(c=>c.id===calcCid);
+  const feePerGmb=cl?cl.fee:0;
+  const btn=document.getElementById('rpConfirmBtn');
+  if(!from||!to||from>to||from<1||to>31){
+    document.getElementById('rpFee').textContent='—';
+    document.getElementById('rpDays').textContent='Isi rentang tanggal yang valid';
+    document.getElementById('rpExisting').classList.remove('on');
+    if(btn) btn.disabled=true;
+    return;
+  }
+  let totalGmb=0;
+  for(let d=from;d<=to;d++) totalGmb+=(pd.daily[calcCid]||{})[d]||0;
+  const totalFee=totalGmb*feePerGmb;
+  document.getElementById('rpFee').textContent=fmt(totalFee);
+  document.getElementById('rpDays').textContent=`Tgl ${from}–${to} · ${totalGmb} gambar · ${to-from+1} hari`;
+  const existing=(pd.paidRanges[calcCid]||[]);
+  const overlap=existing.filter(r=>!(to<r.from||from>r.to));
+  const existEl=document.getElementById('rpExisting');
+  if(overlap.length>0){
+    existEl.textContent='⚠ Overlap dengan range yang sudah ditandai: '+overlap.map(r=>`${r.from}–${r.to}`).join(', ');
+    existEl.classList.add('on');
+  } else {
+    existEl.classList.remove('on');
+  }
+  if(btn) btn.disabled=false;
+  renderRangeList();
+}
+
+function renderRangeList(){
+  const pd=gpd(gT(),parseInt(gB()));
+  const ranges=(pd.paidRanges[calcCid]||[]);
+  const listEl=document.getElementById('rpRangeList');
+  const itemsEl=document.getElementById('rpRangeItems');
+  if(!listEl||!itemsEl) return;
+  if(ranges.length===0){ listEl.style.display='none'; return; }
+  listEl.style.display='block';
+  const cl=S.clients.find(c=>c.id===calcCid);
+  const feePerGmb=cl?cl.fee:0;
+  itemsEl.innerHTML=ranges.map((r,i)=>{
+    const pd2=gpd(gT(),parseInt(gB()));
+    let gmb=0;
+    for(let d=r.from;d<=r.to;d++) gmb+=(pd2.daily[calcCid]||{})[d]||0;
+    const fee=gmb*feePerGmb;
+    return `<div class="rp-range-item">
+      <div><div class="ri-label">Tgl ${r.from} – ${r.to}</div><div class="ri-fee">${gmb} gambar · ${fmt(fee)}</div></div>
+      <button class="ri-del" onclick="delRange(${i})">Hapus</button>
+    </div>`;
+  }).join('');
+}
+
+function delRange(idx){
+  const pd=gpd(gT(),parseInt(gB()));
+  const ranges=pd.paidRanges[calcCid]||[];
+  if(idx<0||idx>=ranges.length) return;
+  const r=ranges[idx];
+  const cl=S.clients.find(c=>c.id===calcCid);
+  const feePerGmb=cl?cl.fee:0;
+  let gmb=0;
+  for(let d=r.from;d<=r.to;d++) gmb+=(pd.daily[calcCid]||{})[d]||0;
+  const fee=gmb*feePerGmb;
+  pd.paidRanges[calcCid].splice(idx,1);
+  pd.terbayar[calcCid]=Math.max(0,(pd.terbayar[calcCid]||0)-fee);
+  save(); renderHero(); renderClients(); renderDaily();
+  renderRangeList();
+  toast(`Range tgl ${r.from}–${r.to} dihapus`);
+}
+
+function confirmRange(){
+  const from=parseInt(document.getElementById('rpFrom').value)||0;
+  const to=parseInt(document.getElementById('rpTo').value)||0;
+  if(!from||!to||from>to) return;
+  const pd=gpd(gT(),parseInt(gB()));
+  const cl=S.clients.find(c=>c.id===calcCid);
+  const feePerGmb=cl?cl.fee:0;
+  let totalGmb=0;
+  for(let d=from;d<=to;d++) totalGmb+=(pd.daily[calcCid]||{})[d]||0;
+  const addFee=totalGmb*feePerGmb;
+  if(!pd.paidRanges[calcCid]) pd.paidRanges[calcCid]=[];
+  pd.paidRanges[calcCid]=pd.paidRanges[calcCid].filter(r=>(to<r.from||from>r.to));
+  pd.paidRanges[calcCid].push({from,to});
+  const cur=pd.terbayar[calcCid]||0;
+  pd.terbayar[calcCid]=cur+addFee;
+  save();
+  renderHero(); renderClients(); renderDaily();
+  document.getElementById('rpFrom').value='';
+  document.getElementById('rpTo').value='';
+  document.getElementById('rpExisting').classList.remove('on');
+  document.getElementById('rpFee').textContent='—';
+  document.getElementById('rpDays').textContent='Isi rentang tanggal di atas';
+  const btn2=document.getElementById('rpConfirmBtn'); if(btn2) btn2.disabled=true;
+  renderRangeList();
+  toast(`Tgl ${from}–${to} ditandai dibayar ✓`);
+}
+
+function openCalc(cid, curBayar, totalFee, sisaFee){
+  if(isAll()) return;
+  calcCid=cid; calcFee=totalFee; calcSisa=sisaFee;
+  calcExpr=''; calcResult=curBayar||0;
+  const cl=S.clients.find(c=>c.id===cid);
+  document.getElementById('calcTitle').textContent=cl?cl.name:'Klien';
+  document.getElementById('calcFeeInfo').textContent=
+    'Total Fee: '+fmt(totalFee)+' · Sisa: '+fmt(Math.max(0,sisaFee));
+  updCalcDisplay();
+  switchTab('calc');
+  document.getElementById('rpFrom').value='';
+  document.getElementById('rpTo').value='';
+  document.getElementById('calcOverlay').classList.add('active');
+}
+function closeCalc(){ document.getElementById('calcOverlay').classList.remove('active'); }
+
+function updCalcDisplay(){
+  document.getElementById('calcExpr').textContent = calcExpr || '';
+  const disp = calcExpr==='' ? (calcResult||'0') : (safeEval(calcExpr)||'...');
+  document.getElementById('calcVal').textContent = typeof disp==='number' ? disp.toLocaleString('id-ID') : disp;
+}
+
+function safeEval(expr){
+  try {
+    const clean = expr.replace(/[^0-9+\-*/().]/g,'');
+    if(!clean) return 0;
+    const r = Function('"use strict"; return ('+clean+')')();
+    return isFinite(r) ? Math.round(r) : 0;
+  } catch { return null; }
+}
+
+function calcBtn(v){
+  if(v==='C'){ calcExpr=''; calcResult=0; }
+  else if(v==='⌫'){
+    if(calcExpr.length>0) calcExpr=calcExpr.slice(0,-1);
+  }
+  else if(v==='='){
+    const r=safeEval(calcExpr);
+    if(r!==null){ calcResult=r; calcExpr=''; }
+  }
+  else if(v==='sisa'){
+    const s=Math.max(0,calcSisa);
+    calcExpr=''; calcResult=s;
+  }
+  else { calcExpr+=v; }
+  updCalcDisplay();
+}
+
+function confirmCalc(){
+  let v = calcExpr!=='' ? (safeEval(calcExpr)||0) : calcResult;
+  v = Math.max(0, Math.round(v));
+  const pd=gpd(gT(),parseInt(gB()));
+  pd.terbayar[calcCid]=v; save();
+  const a=agg();
+  const d=a[calcCid];
+  const dispEl=document.getElementById('tb_'+calcCid);
+  if(dispEl) dispEl.innerHTML = v>0?fmt(v):'<span style="opacity:0.3">Ketuk</span>';
+  const ccEl=dispEl?.closest('.cc');
+  if(ccEl){
+    const sisaEl=ccEl.querySelector('.cc-sisa');
+    if(sisaEl){
+      const sisaCls=d.fee===0?'empty':d.sisa<=0?'lunas':'belum';
+      const sisaTxt=d.fee===0?'— Belum ada data':d.sisa<=0?'✓ LUNAS':'Sisa '+fmt(d.sisa);
+      sisaEl.className='cc-sisa '+sisaCls; sisaEl.textContent=sisaTxt;
+    }
+  }
+  let tf=0,tb=0,ts=0;
+  S.clients.forEach(c=>{const dd=a[c.id];tf+=dd.fee;tb+=dd.bayar;ts+=dd.sisa;});
+  document.getElementById('sumtotal').innerHTML=`
+    <div class="st"><div class="st-l">Total Fee</div><div class="st-v w">${fmt(tf)}</div></div>
+    <div class="st"><div class="st-l">Terbayar</div><div class="st-v gold">${fmt(tb)}</div></div>
+    <div class="st"><div class="st-l">Sisa</div><div class="st-v ${ts<=0?'green':'red'}">${fmt(ts)}</div></div>`;
+  renderHero();
+  closeCalc();
+  toast('Pembayaran disimpan ✓');
+}
+
+function renderDaily() {
+  const wrap=document.getElementById('dailyWrap');
+  if(isAll()){
+    wrap.innerHTML=`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:22px;text-align:center;color:var(--muted);font-size:13px;font-weight:500;">📋 Pilih bulan tertentu untuk mengisi input harian</div>`;
+    return;
+  }
+  const b=parseInt(gB()), t=gT(), days=dim(t,b);
+  const pd=gpd(t,b), cl=S.clients, now=new Date();
+  const isCur=now.getFullYear()===t&&(now.getMonth()+1)===b;
+  let cTot=cl.map(()=>0), gTot=0, rows='';
+  for(let d=1;d<=days;d++){
+    const isT=isCur&&now.getDate()===d;
+    let rt=0;
+    const cells=cl.map((c,i)=>{
+      const cls=i%2===0?'ca':'cb';
+      const v=(pd.daily[c.id]||{})[d]||'';
+      rt+=parseFloat(v)||0; cTot[i]+=parseFloat(v)||0;
+      const ranges=pd.paidRanges[c.id]||[];
+      const isPaid=ranges.some(r=>d>=r.from&&d<=r.to);
+      return `<td class="${cls}${isPaid?' paid-col':''}"><input type="number" class="ci" min="0" id="cell_${c.id}_${d}" value="${v}" placeholder="·" oninput="onCell('${c.id}',${d},this)" onkeydown="nav(event,'${c.id}',${d},${i})"></td>`;
+    }).join('');
+    gTot+=rt;
+    rows+=`<tr class="${isT?'today':''}""><td>${d}${isT?'●':''}</td>${cells}<td class="rt">${rt>0?rt:''}</td></tr>`;
+  }
+  const thead=`<thead><tr><th>TGL</th>${cl.map((c,i)=>{ const hasPaid=(pd.paidRanges[c.id]||[]).length>0; return `<th class="${i%2===0?'ca':'cb'}">${c.name}${hasPaid?'<span class="paid-dot"></span>':''}</th>`; }).join('')}<th>TOTAL</th></tr></thead>`;
+  const tfoot=`<tfoot><tr><td>TOTAL</td>${cTot.map((v,i)=>`<td class="${i%2===0?'ca':'cb'}">${v||0}</td>`).join('')}<td>${gTot}</td></tr></tfoot>`;
+  wrap.innerHTML=`
+  <div class="sec-hdr" style="margin-top:4px"><div class="dot" style="background:var(--teal)"></div><h2>Input Harian</h2></div>
+  <div class="daily-card">
+    <div class="daily-hdr"><span>📋 Isi jumlah gambar per hari</span><small>Enter / Tab → pindah sel</small></div>
+    <div class="table-wrap"><table class="dt">${thead}<tbody>${rows}</tbody>${tfoot}</table></div>
+  </div>`;
+}
+
+function onCell(cid,day,el){
+  const v=parseFloat(el.value)||0;
+  const pd=gpd(gT(),parseInt(gB()));
+  if(!pd.daily[cid]) pd.daily[cid]={};
+  if(v===0) delete pd.daily[cid][day]; else pd.daily[cid][day]=v;
+  save(); renderHero(); renderClients();
+  const row=el.closest('tr'); const ins=row.querySelectorAll('.ci');
+  let rt=0; ins.forEach(i=>rt+=parseFloat(i.value)||0);
+  const rtd=row.querySelector('.rt'); if(rtd) rtd.textContent=rt>0?rt:'';
+  updFoot();
+}
+function updFoot(){
+  const pd=gpd(gT(),parseInt(gB()));
+  const tf=document.querySelector('.dt tfoot tr'); if(!tf) return;
+  const tds=tf.querySelectorAll('td'); let g=0;
+  S.clients.forEach((c,i)=>{
+    const v=Object.values(pd.daily[c.id]||{}).reduce((s,x)=>s+(x||0),0);
+    tds[i+1].textContent=v||0; g+=v;
+  });
+  tds[tds.length-1].textContent=g;
+}
+function nav(e,cid,day,ci){
+  if(e.key==='Enter'||e.key==='Tab'){
+    e.preventDefault();
+    const id=ci+1<S.clients.length?`cell_${S.clients[ci+1].id}_${day}`:`cell_${S.clients[0].id}_${day+1}`;
+    const el=document.getElementById(id); if(el) el.focus();
+  }
+}
+
+// MODAL KLIEN
+function openModal(){ renderCList(); document.getElementById('modalOverlay').classList.add('active'); }
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('active'); }
+function renderCList(){
+  document.getElementById('clist').innerHTML=S.clients.map((c,i)=>`
+    <div class="crow" data-cid="${c.id}">
+      <input type="text" class="cn-inp" value="${c.name}" placeholder="Nama klien" style="text-transform:uppercase">
+      <div class="sp"></div>
+      <span class="flbl">Rp</span>
+      <input type="text" class="fi cf-inp" value="${c.fee}" inputmode="numeric">
+      <button class="db" onclick="delC('${c.id}')">✕</button>
+    </div>`).join('');
+}
+function addRow(){
+  S.clients.push({id:'N_'+Date.now(),name:'',fee:0}); renderCList();
+  const rows=document.querySelectorAll('#clist .crow');
+  if(rows.length){ const last=rows[rows.length-1]; const inp=last.querySelector('.cn-inp'); if(inp) inp.focus(); }
+}
+function delC(cid){
+  const idx=S.clients.findIndex(c=>c.id===cid);
+  if(idx<0) return;
+  if(!confirm(`Hapus klien "${S.clients[idx].name}"?`)) return;
+  S.clients.splice(idx,1);
+  Object.values(S.data).forEach(pd=>{delete pd.daily[cid];delete pd.terbayar[cid];});
+  save(); renderCList();
+}
+function saveClients(){
+  const rows=document.querySelectorAll('#clist .crow'); const nc=[];
+  rows.forEach(row=>{
+    const cid=row.dataset.cid;
+    const name=row.querySelector('.cn-inp').value.trim().toUpperCase();
+    const fee=parseFloat(row.querySelector('.cf-inp').value.replace(/[^0-9]/g,''))||0;
+    if(name) nc.push({id:cid||'C_'+Date.now(), name, fee});
+  });
+  S.clients=nc; save(); closeModal(); render(true); toast('Klien tersimpan! ✓');
+}
+
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target.id==='modalOverlay') closeModal();});
+document.getElementById('configOverlay').addEventListener('click',e=>{if(e.target.id==='configOverlay') closeConfigModal();});
+document.getElementById('syncIndicator').addEventListener('click', openConfigModal);
+document.getElementById('calcOverlay').addEventListener('click',e=>{if(e.target.id==='calcOverlay') closeCalc();});
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// Init app only if logged in
+if (localStorage.getItem(GATE_KEY) === '1') render();
+</script>
+</body>
+</html>
